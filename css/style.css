@@ -1,0 +1,188 @@
+/* ============================================
+   FichesBac — style commun
+   Identité : la fiche de révision surlignée au stabilo
+   Palette : papier / encre / surligneur jaune + couleur par matière
+   ============================================ */
+
+:root {
+  --papier: #FDFCF7;
+  --encre: #1B202E;
+  --encre-douce: #4A5163;
+  --stabilo: #FFE34D;
+  --svt: #3FB876;
+  --svt-pale: #E3F6EC;
+  --hg: #FF7A59;
+  --hg-pale: #FFEBE5;
+  --ses: #4D8FE8;
+  --ses-pale: #E6EFFC;
+  --philo: #A06BD9;
+  --philo-pale: #F1E8FA;
+  --ligne: #E8E5DB;
+  --radius: 14px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--papier);
+  color: var(--encre);
+  line-height: 1.65;
+  font-size: 17px;
+}
+
+h1, h2, h3, .display {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* --- Le surlignage stabilo : signature du site --- */
+.hl {
+  background: linear-gradient(transparent 55%, var(--stabilo) 55%, var(--stabilo) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+.hl-svt  { background: linear-gradient(transparent 55%, #B9EBD0 55%, #B9EBD0 92%, transparent 92%); }
+.hl-hg   { background: linear-gradient(transparent 55%, #FFD0C2 55%, #FFD0C2 92%, transparent 92%); }
+.hl-ses  { background: linear-gradient(transparent 55%, #C5DBFA 55%, #C5DBFA 92%, transparent 92%); }
+
+/* --- Structure --- */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+header.site {
+  border-bottom: 1px solid var(--ligne);
+  background: var(--papier);
+  position: sticky; top: 0; z-index: 50;
+}
+header.site .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 1.25rem; text-decoration: none;
+}
+.logo .hl { padding: 0 0.15em; }
+
+nav.main a {
+  text-decoration: none; font-size: 0.95rem; font-weight: 500;
+  color: var(--encre-douce); margin-left: 24px;
+}
+nav.main a:hover { color: var(--encre); }
+
+/* --- Hero --- */
+.hero { padding: 72px 0 56px; }
+.hero h1 {
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  max-width: 760px;
+}
+.hero p.sub {
+  margin-top: 20px; font-size: 1.15rem; color: var(--encre-douce);
+  max-width: 600px;
+}
+.hero .cta {
+  display: inline-block; margin-top: 32px;
+  background: var(--encre); color: var(--papier);
+  text-decoration: none; font-weight: 600;
+  padding: 14px 28px; border-radius: 999px;
+  transition: transform 0.15s ease;
+}
+.hero .cta:hover { transform: translateY(-2px); }
+
+/* --- Grille matières --- */
+.matieres { padding: 24px 0 72px; }
+.matieres h2 { font-size: 1.6rem; margin-bottom: 28px; }
+.grid {
+  display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.carte {
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius);
+  padding: 24px;
+  background: #fff;
+  text-decoration: none;
+  display: block;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.carte:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(27,32,46,0.08); }
+.carte .tag {
+  display: inline-block; font-size: 0.78rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+}
+.tag-svt { background: var(--svt-pale); color: #1E7A4A; }
+.tag-hg  { background: var(--hg-pale);  color: #C24A2B; }
+.tag-ses { background: var(--ses-pale); color: #2A5FAE; }
+.carte h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.carte p { font-size: 0.92rem; color: var(--encre-douce); }
+.carte .compte { margin-top: 14px; font-size: 0.85rem; font-weight: 600; }
+
+/* --- Liste de fiches --- */
+.liste-fiches { list-style: none; }
+.liste-fiches li { border-bottom: 1px solid var(--ligne); }
+.liste-fiches a {
+  display: flex; align-items: baseline; gap: 16px;
+  padding: 18px 4px; text-decoration: none;
+}
+.liste-fiches a:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--stabilo); }
+.liste-fiches .duree { margin-left: auto; font-size: 0.85rem; color: var(--encre-douce); white-space: nowrap; }
+
+/* --- Page fiche --- */
+article.fiche { max-width: 740px; margin: 0 auto; padding: 56px 24px 96px; }
+.fil-ariane { font-size: 0.85rem; color: var(--encre-douce); margin-bottom: 24px; }
+.fil-ariane a { color: var(--encre-douce); }
+article.fiche h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); margin-bottom: 12px; }
+.meta { font-size: 0.9rem; color: var(--encre-douce); margin-bottom: 40px; }
+article.fiche h2 {
+  font-size: 1.35rem; margin: 44px 0 16px;
+  padding-left: 14px; border-left: 5px solid var(--stabilo);
+}
+article.fiche h3 { font-size: 1.1rem; margin: 28px 0 10px; }
+article.fiche p { margin-bottom: 16px; }
+article.fiche ul, article.fiche ol { margin: 0 0 16px 24px; }
+article.fiche li { margin-bottom: 8px; }
+
+.essentiel {
+  background: #fff; border: 2px solid var(--encre);
+  border-radius: var(--radius); padding: 24px 28px; margin: 32px 0;
+}
+.essentiel .titre {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.essentiel ul { margin-bottom: 0; }
+
+.definition {
+  background: var(--papier); border: 1px solid var(--ligne);
+  border-radius: var(--radius); padding: 18px 22px; margin: 20px 0;
+  font-size: 0.95rem;
+}
+.definition strong:first-child { display: block; margin-bottom: 4px; }
+
+/* --- Footer --- */
+footer.site {
+  border-top: 1px solid var(--ligne);
+  padding: 40px 0; margin-top: 40px;
+  font-size: 0.88rem; color: var(--encre-douce);
+}
+footer.site .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+
+@media (max-width: 640px) {
+  nav.main a { margin-left: 16px; font-size: 0.88rem; }
+  .hero { padding: 48px 0 40px; }
+}
