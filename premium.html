@@ -111,7 +111,8 @@
         <textarea id="cours" spellcheck="false" placeholder="Colle ici ton cours tel quel — pas besoin de le mettre en forme, l'IA s'en charge. (minimum 100 caractères)"></textarea>
         <div class="actions">
           <button class="btn btn-principal" id="btn-generer">Générer ma fiche</button>
-          <button class="btn btn-second" id="btn-print">Imprimer / PDF</button>
+          <button class="btn btn-second" id="btn-pdf">Télécharger en PDF</button>
+          <button class="btn btn-second" id="btn-print">Imprimer</button>
           <span class="chargement" id="chargement"><span class="point"></span> L'IA rédige ta fiche… (~20 s)</span>
         </div>
         <div id="msg-generation"></div>
@@ -255,6 +256,52 @@ document.getElementById('btn-generer').addEventListener('click', async function 
 });
 
 document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+// --- Téléchargement PDF (html2pdf.js, chargé à la demande) ---
+function chargerHtml2pdf(cb) {
+  if (window.html2pdf) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  s.onload = cb;
+  s.onerror = function () {
+    message('msg-generation', 'Impossible de charger l\'outil PDF. Vérifie ta connexion et réessaie.', 'erreur');
+  };
+  document.head.appendChild(s);
+}
+function slug(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'fiche-revision';
+}
+document.getElementById('btn-pdf').addEventListener('click', function () {
+  var btn = this, rendu = document.getElementById('rendu');
+  if (!rendu.querySelector('h1, h2, ul, .definition')) {
+    message('msg-generation', 'Génère d\'abord une fiche avant de la télécharger.', 'erreur');
+    return;
+  }
+  btn.disabled = true;
+  var ancienTexte = btn.textContent;
+  btn.textContent = 'Préparation du PDF…';
+  chargerHtml2pdf(function () {
+    var titre = rendu.querySelector('h1');
+    var nom = slug(titre ? titre.textContent : 'fiche-revision') + '.pdf';
+    html2pdf().set({
+      margin: [12, 12, 14, 12],
+      filename: nom,
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(rendu).save().then(function () {
+      btn.disabled = false;
+      btn.textContent = ancienTexte;
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = ancienTexte;
+      message('msg-generation', 'Erreur pendant la création du PDF, réessaie.', 'erreur');
+    });
+  });
+});
 
 // --- Au chargement : router selon l'état (connecté ? abonné ?) ---
 (async function init() {
