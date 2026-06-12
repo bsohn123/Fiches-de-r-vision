@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur IA de fiches de révision | FichesBac Premium</title>
+  <meta name="description" content="Colle ton cours brut, l'IA en fait une fiche de révision structurée en 20 secondes. Abonnement sans engagement.">
+  <link rel="canonical" href="https://fiches-de-r-vision.vercel.app/premium.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 40px 0 80px; align-items: start; }
+    @media (max-width: 900px) { .gen-grid { grid-template-columns: 1fr; } }
+    .panneau { background: #fff; border: 1px solid var(--ligne); border-radius: var(--radius); padding: 24px; }
+    .panneau h2 { font-size: 1.1rem; margin-bottom: 14px; border: none; padding: 0; }
+    #cours { width: 100%; min-height: 380px; resize: vertical; font-family: 'Inter', sans-serif; font-size: 0.92rem; line-height: 1.6; border: 1px solid var(--ligne); border-radius: 10px; padding: 14px; background: var(--papier); color: var(--encre); }
+    #cours:focus { outline: 3px solid var(--stabilo); border-color: var(--encre); }
+    .actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+    .btn { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.95rem; border: none; border-radius: 999px; padding: 12px 24px; cursor: pointer; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-principal { background: var(--encre); color: var(--papier); }
+    .btn-second { background: #fff; color: var(--encre); border: 2px solid var(--encre); }
+    .info { font-size: 0.85rem; color: var(--encre-douce); }
+    .message { padding: 14px 18px; border-radius: 10px; margin: 16px 0; font-size: 0.92rem; }
+    .message.ok { background: var(--svt-pale); color: #1E7A4A; }
+    .message.erreur { background: var(--hg-pale); color: #C24A2B; }
+    #email { font-family: 'Inter', sans-serif; font-size: 0.95rem; padding: 12px 16px; border: 1px solid var(--ligne); border-radius: 10px; width: 100%; max-width: 340px; background: var(--papier); }
+    .etape { max-width: 560px; margin: 0 auto; padding: 56px 24px 96px; text-align: center; }
+    .etape .panneau { text-align: left; margin-top: 28px; }
+    .prix { font-family: 'Space Grotesk', sans-serif; font-size: 2.4rem; font-weight: 700; }
+    .prix small { font-size: 1rem; font-weight: 500; color: var(--encre-douce); }
+    .avantages { list-style: none; margin: 20px 0; }
+    .avantages li { padding: 8px 0 8px 30px; position: relative; }
+    .avantages li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; background: var(--stabilo); border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    #rendu h1 { font-size: 1.6rem; margin-bottom: 24px; }
+    #rendu h2 { font-size: 1.2rem; margin: 32px 0 12px; padding-left: 12px; border-left: 5px solid var(--stabilo); }
+    #rendu p { margin-bottom: 12px; font-size: 0.95rem; }
+    #rendu ul { margin: 0 0 12px 22px; font-size: 0.95rem; }
+    #rendu .essentiel { margin: 20px 0; padding: 18px 22px; }
+    #rendu .essentiel ul { margin-bottom: 0; }
+    #rendu mark { background: linear-gradient(transparent 55%, var(--stabilo) 55%, var(--stabilo) 92%, transparent 92%); color: inherit; padding: 0 0.1em; }
+    .chargement { display: none; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--encre-douce); }
+    .chargement.visible { display: flex; }
+    .point { width: 10px; height: 10px; border-radius: 50%; background: var(--stabilo); animation: pulse 1s infinite alternate; }
+    @keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
+    @media print {
+      header.site, footer.site, .colonne-saisie, .actions, .barre-compte { display: none !important; }
+      .gen-grid { display: block; padding: 0; }
+      .panneau { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html">Fiches<span class="hl">Bac</span></a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="generateur.html">Générateur gratuit</a>
+      <a href="premium.html"><strong>Premium ✨</strong></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ÉTAPE 1 : non connecté -->
+  <section class="etape" id="vue-connexion" hidden>
+    <h1>Ton cours brut → <span class="hl">une fiche parfaite</span>.<br>L'IA fait le tri.</h1>
+    <p class="sub" style="margin-top:16px;">Contrairement au générateur gratuit, ici tu colles ton cours <strong>tel quel</strong> — photos de cours retranscrites, polycopiés, notes en vrac — et l'IA en extrait une fiche structurée.</p>
+    <div class="panneau">
+      <h2>Connexion sans mot de passe</h2>
+      <p class="info" style="margin-bottom:12px;">Entre ton e-mail, on t'envoie un lien de connexion. C'est tout.</p>
+      <input type="email" id="email" placeholder="ton.email@exemple.fr" autocomplete="email">
+      <div class="actions">
+        <button class="btn btn-principal" id="btn-magic">Recevoir mon lien de connexion</button>
+      </div>
+      <div id="msg-connexion"></div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 2 : connecté mais pas abonné -->
+  <section class="etape" id="vue-abonnement" hidden>
+    <h1>Plus qu'une étape.</h1>
+    <div class="panneau">
+      <p class="prix">2,99 €<small> / mois</small></p>
+      <ul class="avantages">
+        <li>Jusqu'à <strong>20 fiches générées par jour</strong></li>
+        <li>Colle ton cours brut, l'IA structure tout</li>
+        <li>Export PDF illimité</li>
+        <li><strong>Sans engagement</strong> — résiliable en 2 clics</li>
+      </ul>
+      <div class="actions">
+        <button class="btn btn-principal" id="btn-abo">S'abonner — paiement sécurisé Stripe</button>
+        <button class="btn btn-second" id="btn-deco-1">Se déconnecter</button>
+      </div>
+      <div id="msg-abonnement"></div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 3 : abonné, générateur actif -->
+  <div class="wrap" id="vue-generateur" hidden>
+    <section class="hero" style="padding-bottom:8px;">
+      <h1>Générateur <span class="hl">IA</span></h1>
+      <p class="sub barre-compte">Connecté : <span id="compte-email"></span> · <span id="quota"></span> · <a href="#" id="btn-deco-2">Déconnexion</a></p>
+    </section>
+    <div class="gen-grid">
+      <div class="panneau colonne-saisie">
+        <h2>1. Colle ton cours brut</h2>
+        <textarea id="cours" spellcheck="false" placeholder="Colle ici ton cours tel quel — pas besoin de le mettre en forme, l'IA s'en charge. (minimum 100 caractères)"></textarea>
+        <div class="actions">
+          <button class="btn btn-principal" id="btn-generer">Générer ma fiche</button>
+          <button class="btn btn-second" id="btn-print">Imprimer / PDF</button>
+          <span class="chargement" id="chargement"><span class="point"></span> L'IA rédige ta fiche… (~20 s)</span>
+        </div>
+        <div id="msg-generation"></div>
+      </div>
+      <div class="panneau">
+        <h2>2. Ta fiche</h2>
+        <div id="rendu"><p class="info">Ta fiche apparaîtra ici.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>FichesBac — fiches de révision pour la Terminale.</span>
+    <span><a href="index.html">← Accueil</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// CONFIGURATION — à remplir (voir INSTALLATION.md, étape 2)
+// Ces deux valeurs sont PUBLIQUES par conception (clé "anon").
+// ============================================================
+var SUPABASE_URL = 'https://pcaukwxxecvvtdhbxhso.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjYXVrd3h4ZWN2dnRkaGJ4aHNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExOTg0OTQsImV4cCI6MjA5Njc3NDQ5NH0.49EtvjAxE7iGZtIUFnu-H0mTtW0lxKrbnA8V99e4pdk';
+
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+var vues = {
+  connexion: document.getElementById('vue-connexion'),
+  abonnement: document.getElementById('vue-abonnement'),
+  generateur: document.getElementById('vue-generateur')
+};
+function afficher(nom) {
+  Object.keys(vues).forEach(function (k) { vues[k].hidden = (k !== nom); });
+}
+function message(zoneId, texte, type) {
+  document.getElementById(zoneId).innerHTML =
+    texte ? '<div class="message ' + (type || 'ok') + '">' + texte + '</div>' : '';
+}
+
+// --- Rendu de la fiche (même syntaxe que le générateur gratuit) ---
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inline(s) { return esc(s).replace(/==(.+?)==/g, '<mark>$1</mark>'); }
+function rendreFiche(texte) {
+  var lignes = texte.split('\n'), html = '', enListe = false, enRetenir = false;
+  function fl() { if (enListe) { html += '</ul>'; enListe = false; } }
+  function fr() { fl(); if (enRetenir) { html += '</ul></div>'; enRetenir = false; } }
+  lignes.forEach(function (brut) {
+    var l = brut.trim();
+    if (!l) return;
+    if (l.indexOf('##') === 0) { fr(); html += '<h2>' + inline(l.slice(2).trim()) + '</h2>'; }
+    else if (l.indexOf('#') === 0) { fr(); html += '<h1>' + inline(l.slice(1).trim()) + '</h1>'; }
+    else if (l.indexOf('>') === 0) {
+      fr();
+      var c = l.slice(1).trim(), sep = c.indexOf(':');
+      html += sep > -1
+        ? '<div class="definition"><strong>' + inline(c.slice(0, sep).trim()) + '</strong>' + inline(c.slice(sep + 1).trim()) + '</div>'
+        : '<div class="definition">' + inline(c) + '</div>';
+    }
+    else if (l.indexOf('!') === 0) {
+      fl();
+      if (!enRetenir) { html += '<div class="essentiel"><p class="titre">À retenir</p><ul>'; enRetenir = true; }
+      html += '<li>' + inline(l.slice(1).trim()) + '</li>';
+    }
+    else if (l.indexOf('-') === 0) {
+      if (!enRetenir && !enListe) { html += '<ul>'; enListe = true; }
+      html += '<li>' + inline(l.slice(1).trim()) + '</li>';
+    }
+    else { fr(); html += '<p>' + inline(l) + '</p>'; }
+  });
+  fr();
+  return html;
+}
+
+// --- Connexion par lien magique ---
+document.getElementById('btn-magic').addEventListener('click', async function () {
+  var email = document.getElementById('email').value.trim();
+  if (!email) { message('msg-connexion', 'Entre ton adresse e-mail.', 'erreur'); return; }
+  var r = await sb.auth.signInWithOtp({
+    email: email,
+    options: { emailRedirectTo: window.location.origin + '/premium.html' }
+  });
+  if (r.error) message('msg-connexion', 'Erreur : ' + r.error.message, 'erreur');
+  else message('msg-connexion', 'C\'est envoyé ! Ouvre ta boîte mail et clique sur le lien.', 'ok');
+});
+
+// --- Déconnexion ---
+async function deconnecter(e) { if (e) e.preventDefault(); await sb.auth.signOut(); afficher('connexion'); }
+document.getElementById('btn-deco-1').addEventListener('click', deconnecter);
+document.getElementById('btn-deco-2').addEventListener('click', deconnecter);
+
+// --- Abonnement ---
+document.getElementById('btn-abo').addEventListener('click', async function () {
+  var btn = this; btn.disabled = true;
+  var s = await sb.auth.getSession();
+  var r = await fetch('/api/create-checkout', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + s.data.session.access_token }
+  });
+  var d = await r.json();
+  if (d.url) window.location.href = d.url;
+  else { message('msg-abonnement', d.error || 'Erreur, réessaie.', 'erreur'); btn.disabled = false; }
+});
+
+// --- Génération ---
+document.getElementById('btn-generer').addEventListener('click', async function () {
+  var btn = this, cours = document.getElementById('cours').value;
+  if (cours.trim().length < 100) {
+    message('msg-generation', 'Colle un cours d\'au moins 100 caractères.', 'erreur'); return;
+  }
+  btn.disabled = true;
+  document.getElementById('chargement').classList.add('visible');
+  message('msg-generation', '');
+  try {
+    var s = await sb.auth.getSession();
+    var r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + s.data.session.access_token
+      },
+      body: JSON.stringify({ cours: cours })
+    });
+    var d = await r.json();
+    if (r.ok) {
+      document.getElementById('rendu').innerHTML = rendreFiche(d.fiche);
+      document.getElementById('quota').textContent = d.restantes + ' fiches restantes aujourd\'hui';
+    } else if (d.code === 'NO_SUB') {
+      afficher('abonnement');
+    } else {
+      message('msg-generation', d.error || 'Erreur, réessaie.', 'erreur');
+    }
+  } catch (e) {
+    message('msg-generation', 'Erreur réseau, réessaie.', 'erreur');
+  }
+  btn.disabled = false;
+  document.getElementById('chargement').classList.remove('visible');
+});
+
+document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+// --- Au chargement : router selon l'état (connecté ? abonné ?) ---
+(async function init() {
+  var s = await sb.auth.getSession();
+  if (!s.data.session) { afficher('connexion'); return; }
+  var user = s.data.session.user;
+  document.getElementById('compte-email').textContent = user.email;
+
+  var sub = await sb.from('subscriptions')
+    .select('status, current_period_end')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  var actif = sub.data &&
+    sub.data.status === 'active' &&
+    new Date(sub.data.current_period_end) > new Date();
+
+  if (actif) {
+    document.getElementById('quota').textContent = 'Abonnement actif';
+    afficher('generateur');
+  } else {
+    // Si l'utilisateur revient juste du paiement, le webhook peut mettre
+    // quelques secondes : on re-vérifie une fois.
+    if (window.location.search.indexOf('paiement=ok') > -1) {
+      message('msg-abonnement', 'Paiement reçu ! Activation en cours… recharge la page dans quelques secondes.', 'ok');
+    }
+    afficher('abonnement');
+  }
+})();
+</script>
+
+</body>
+</html>

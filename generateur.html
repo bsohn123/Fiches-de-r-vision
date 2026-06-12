@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur de fiches de révision gratuit | FichesBac</title>
+  <meta name="description" content="Colle ton cours, récupère une fiche de révision stylée et imprimable en PDF. Gratuit, sans inscription, directement dans ton navigateur.">
+  <link rel="canonical" href="https://VOTRE-DOMAINE.fr/generateur.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .gen-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+      padding: 40px 0 80px; align-items: start;
+    }
+    @media (max-width: 900px) { .gen-grid { grid-template-columns: 1fr; } }
+
+    .panneau {
+      background: #fff; border: 1px solid var(--ligne);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .panneau h2 { font-size: 1.1rem; margin-bottom: 14px; border: none; padding: 0; }
+
+    .aide {
+      font-size: 0.85rem; color: var(--encre-douce);
+      background: var(--papier); border: 1px solid var(--ligne);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+      line-height: 1.8;
+    }
+    .aide code {
+      background: var(--stabilo); padding: 1px 6px; border-radius: 4px;
+      font-family: monospace; font-size: 0.85em; color: var(--encre);
+    }
+
+    #source {
+      width: 100%; min-height: 380px; resize: vertical;
+      font-family: 'Inter', monospace; font-size: 0.92rem; line-height: 1.6;
+      border: 1px solid var(--ligne); border-radius: 10px; padding: 14px;
+      background: var(--papier); color: var(--encre);
+    }
+    #source:focus { outline: 3px solid var(--stabilo); border-color: var(--encre); }
+
+    .actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .btn {
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.95rem;
+      border: none; border-radius: 999px; padding: 12px 24px; cursor: pointer;
+    }
+    .btn-principal { background: var(--encre); color: var(--papier); }
+    .btn-principal:hover { opacity: 0.9; }
+    .btn-second { background: #fff; color: var(--encre); border: 2px solid var(--encre); }
+    .btn-second:hover { background: var(--papier); }
+
+    #rendu { min-height: 200px; }
+    #rendu .vide { color: var(--encre-douce); font-size: 0.95rem; padding: 24px 0; }
+    #rendu h1 { font-size: 1.6rem; margin-bottom: 24px; }
+    #rendu h2 {
+      font-size: 1.2rem; margin: 32px 0 12px;
+      padding-left: 12px; border-left: 5px solid var(--stabilo);
+    }
+    #rendu p { margin-bottom: 12px; font-size: 0.95rem; }
+    #rendu ul { margin: 0 0 12px 22px; font-size: 0.95rem; }
+    #rendu li { margin-bottom: 6px; }
+    #rendu .definition { font-size: 0.9rem; }
+    #rendu .essentiel { margin: 20px 0; padding: 18px 22px; }
+    #rendu .essentiel ul { margin-bottom: 0; }
+    #rendu mark {
+      background: linear-gradient(transparent 55%, var(--stabilo) 55%, var(--stabilo) 92%, transparent 92%);
+      color: inherit; padding: 0 0.1em;
+    }
+
+    @media print {
+      header.site, footer.site, .colonne-saisie, .actions, .aide, .panneau h2 { display: none !important; }
+      .gen-grid { display: block; padding: 0; }
+      .panneau { border: none; padding: 0; }
+      body { font-size: 12pt; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html">Fiches<span class="hl">Bac</span></a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="index.html#svt">SVT</a>
+      <a href="index.html#hg">Histoire-Géo</a>
+      <a href="index.html#ses">SES</a>
+      <a href="generateur.html"><strong>Générateur</strong></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 8px;">
+    <h1>Ton cours → <span class="hl">ta fiche</span>, en 10 secondes.</h1>
+    <p class="sub">Colle ton cours, structure-le avec 4 symboles, et récupère une fiche propre à imprimer ou enregistrer en PDF. Gratuit, sans inscription, rien n'est envoyé sur internet.</p>
+  </section>
+
+  <div class="gen-grid">
+    <div class="panneau colonne-saisie">
+      <h2>1. Ton cours</h2>
+      <div class="aide">
+        <code>#</code> Titre de la fiche &nbsp;·&nbsp; <code>##</code> Partie<br>
+        <code>-</code> Point de liste &nbsp;·&nbsp; <code>==mot==</code> surligner<br>
+        <code>&gt; Terme : définition</code> encadré définition<br>
+        <code>!</code> en début de ligne → bloc "À retenir"
+      </div>
+      <textarea id="source" spellcheck="false" aria-label="Texte du cours"># La mobilité sociale
+## Définitions clés
+> Mobilité sociale : changement de position sociale d'un individu, par rapport à ses parents (intergénérationnelle) ou au cours de sa vie (intragénérationnelle).
+- La ==table de destinée== répond à : que deviennent les fils/filles de... ?
+- La ==table de recrutement== répond à : d'où viennent les cadres actuels ?
+## Les déterminants
+- Le rôle de l'==école== : massification ≠ démocratisation
+- Le capital culturel et économique de la famille
+! La fluidité sociale mesure la mobilité ==indépendamment== des changements de structure
+! Ne pas confondre mobilité observée et fluidité sociale</textarea>
+      <div class="actions">
+        <button class="btn btn-principal" id="btn-gen">Générer la fiche</button>
+        <button class="btn btn-second" id="btn-print">Imprimer / PDF</button>
+      </div>
+    </div>
+
+    <div class="panneau">
+      <h2>2. Ta fiche</h2>
+      <div id="rendu"><p class="vide">Ta fiche apparaîtra ici. Clique sur « Générer la fiche ».</p></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>FichesBac — fiches de révision gratuites pour la Terminale.</span>
+    <span><a href="index.html">← Toutes les fiches</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var src = document.getElementById('source');
+  var rendu = document.getElementById('rendu');
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function inline(s) {
+    return esc(s).replace(/==(.+?)==/g, '<mark>$1</mark>');
+  }
+
+  function generer() {
+    var lignes = src.value.split('\n');
+    var html = '';
+    var enListe = false, enRetenir = false;
+
+    function fermerListe() { if (enListe) { html += '</ul>'; enListe = false; } }
+    function fermerRetenir() {
+      fermerListe();
+      if (enRetenir) { html += '</ul></div>'; enRetenir = false; }
+    }
+
+    for (var i = 0; i < lignes.length; i++) {
+      var l = lignes[i].trim();
+      if (!l) continue;
+
+      if (l.indexOf('##') === 0) {
+        fermerRetenir();
+        html += '<h2>' + inline(l.slice(2).trim()) + '</h2>';
+      } else if (l.indexOf('#') === 0) {
+        fermerRetenir();
+        html += '<h1>' + inline(l.slice(1).trim()) + '</h1>';
+      } else if (l.indexOf('>') === 0) {
+        fermerRetenir();
+        var corps = l.slice(1).trim();
+        var sep = corps.indexOf(':');
+        if (sep > -1) {
+          html += '<div class="definition"><strong>' + inline(corps.slice(0, sep).trim()) +
+                  '</strong>' + inline(corps.slice(sep + 1).trim()) + '</div>';
+        } else {
+          html += '<div class="definition">' + inline(corps) + '</div>';
+        }
+      } else if (l.indexOf('!') === 0) {
+        fermerListe();
+        if (!enRetenir) {
+          html += '<div class="essentiel"><p class="titre">À retenir</p><ul>';
+          enRetenir = true;
+        }
+        html += '<li>' + inline(l.slice(1).trim()) + '</li>';
+      } else if (l.indexOf('-') === 0) {
+        if (enRetenir) { html += '<li>' + inline(l.slice(1).trim()) + '</li>'; continue; }
+        if (!enListe) { html += '<ul>'; enListe = true; }
+        html += '<li>' + inline(l.slice(1).trim()) + '</li>';
+      } else {
+        fermerRetenir();
+        html += '<p>' + inline(l) + '</p>';
+      }
+    }
+    fermerRetenir();
+    rendu.innerHTML = html || '<p class="vide">Rien à afficher : colle ton cours à gauche.</p>';
+  }
+
+  document.getElementById('btn-gen').addEventListener('click', generer);
+  document.getElementById('btn-print').addEventListener('click', function () {
+    generer();
+    window.print();
+  });
+})();
+</script>
+
+</body>
+</html>
